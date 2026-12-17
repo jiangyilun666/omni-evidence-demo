@@ -59,9 +59,11 @@ jobs:
         run: node demo/run.mjs
 
       - name: Run the independent Python verifier test suite (if present)
+        env:
+          OMNI_RECEIPT_DIR: _deps/omni-receipt
         run: |
           if [ -f verifiers/python/test_verify_evidence_pack.py ]; then
-            python3 -m unittest discover -s verifiers/python -p 'test_*.py'
+            python3 -m unittest discover -s verifiers/python -p 'test_*.py' -v
           else
             echo "verifiers/python tests not present; skipping"
           fi
