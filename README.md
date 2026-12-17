@@ -121,7 +121,7 @@ node demo/run.mjs
 | --- | --- | --- | --- |
 | `supply-signature` | 翻转 `supply.signature.value` 的一个 base64url 字符 | `supplySignature`（`supply` 保持 true） | `supply-signature-invalid` |
 | `guard-event-edit` | 原地修改 executed 事件的 `resource`（不重算哈希） | `guardAudit`（`guardEvent` 也会 false） | `guard-chain-invalid` |
-| `receipt-params-edit` | 修改 `receipt.body.action.paramsFingerprint`（不重签） | `receipt`（`evidenceId`/`guardEvent`/`witnessQuorum` 也会 false） | `receipt-invalid` |
+| `receipt-params-edit` | 修改 `receipt.body.action.paramsFingerprint`（不重签；收据 digest 变化，因此 witness 与 timestamp 也随之失配） | `receipt`（`evidenceId`/`guardEvent`/`witnessQuorum`/`timestamp` 也会 false） | `receipt-invalid`（同时出现 `evidence-id-mismatch`、`guard-event-missing`、`evidence-witness-quorum-failed`、`timestamp-invalid`） |
 | `witness-quorum` | 只保留 1 份见证声明，验证阈值仍为 2/3 | `witnessQuorum` | `evidence-witness-quorum-failed` |
 | `timestamp-token` | 翻转 `timestamp.token` 的一个 base64 字符 | `timestamp`（`timestampPresent` 仍 true） | `timestamp-invalid` |
 | `guard-anchor-wrong-key` | 用无关的 `other` 公钥作为 pinned guard key 验证 | `guardAnchor` | `guard-anchor-signature-invalid` |
