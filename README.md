@@ -149,6 +149,15 @@ node demo/run.mjs
 
 两者用相同的参数调用：pack 路径、`--issuer-key`、`--approver-key`、`--supply-key`、`--guard-key`、`--witness-key keyId=FILE`×3、`--witness-threshold 2`、`--tsa-key`、`--now 2026-12-17T10:01:00.000Z`、`--require-approval`、`--expected-params`、`--json`。演示比较两者结论；一致才通过。**这是跨语言实现一致性证据，不是第三方审计、不是认证。**
 
+Python 验证器自带纯标准库 `unittest` 测试（无 pytest、无网络；只使用兄弟仓库已提交的 test-only 密钥或本次运行生成在 gitignored `out/` 里的临时密钥，不携带任何私钥入库）：
+
+```bash
+python3 -m unittest discover -s verifiers/python -p 'test_*.py'
+# 本地实测：Ran 92 tests … OK (skipped=1)
+```
+
+CI 在运行完 demo 之后以 `OMNI_RECEIPT_DIR=_deps/omni-receipt` 运行同一命令。验证器的 CLI、覆盖范围和信任边界见 [`verifiers/python/README.md`](verifiers/python/README.md)。
+
 ## 密钥：全部在运行时生成，仅测试用
 
 - `out/keys/` 下的所有密钥都在每次 `node demo/run.mjs` 开始时新生成（`out/` 先被清空），**没有任何私钥被提交到这个仓库**。`.gitignore` 忽略 `out/`。
