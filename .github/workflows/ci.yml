@@ -1,0 +1,67 @@
+name: demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the demo repository
+        uses: actions/checkout@v4
+
+      # The demo orchestrates the REAL sibling repositories. They are pinned to
+      # published pre-release tags so CI tests the exact versions the README
+      # names. In a local workspace the default layout is four sibling clones
+      # (../omni-guard, ../agent-supply, ../omni-receipt); CI uses _deps/ and
+      # passes the locations through the env vars below.
+      - name: Check out omni-guard (pinned tag)
+        uses: actions/checkout@v4
+        with:
+          repository: jiangyilun666/omni-guard
+          ref: v0.3.0-preview.1
+          path: _deps/omni-guard
+
+      - name: Check out agent-supply (pinned tag)
+        uses: actions/checkout@v4
+        with:
+          repository: jiangyilun666/agent-supply
+          ref: v5.1.0-preview.1
+          path: _deps/agent-supply
+
+      - name: Check out omni-receipt (pinned tag)
+        uses: actions/checkout@v4
+        with:
+          repository: jiangyilun666/omni-receipt
+          ref: v0.6.0-preview.1
+          path: _deps/omni-receipt
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run the end-to-end evidence demo
+        env:
+          OMNI_GUARD_DIR: _deps/omni-guard
+          AGENT_SUPPLY_DIR: _deps/agent-supply
+          OMNI_RECEIPT_DIR: _deps/omni-receipt
+        run: node demo/run.mjs
+
+      - name: Run the independent Python verifier test suite (if present)
+        run: |
+          if [ -f verifiers/python/test_verify_evidence_pack.py ]; then
+            python3 -m unittest discover -s verifiers/python -p 'test_*.py'
+          else
+            echo "verifiers/python tests not present; skipping"
+          fi

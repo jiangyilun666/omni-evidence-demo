@@ -1,0 +1,11 @@
+# Runtime output: generated keys, evidence pack, reports (never commit these)
+out/
+
+# Python bytecode / caches (the independent verifier is stdlib-only Python)
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors / OS
+.DS_Store
+Thumbs.db

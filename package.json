@@ -1,0 +1,27 @@
+{
+  "name": "omni-evidence-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "End-to-end evidence-chain demo: audit a skill with agent-supply, gate an email.send call through omni-guard, issue a dual-signed receipt with omni-receipt, and verify a witnessed, anchored Evidence Pack v2 with an independent Python verifier.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "demo": "node demo/run.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jiangyilun666/omni-evidence-demo.git"
+  },
+  "keywords": [
+    "ai-agents",
+    "provenance",
+    "evidence",
+    "receipts",
+    "attestation",
+    "demo",
+    "omni"
+  ]
+}

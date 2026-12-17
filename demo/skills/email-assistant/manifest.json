@@ -1,0 +1,15 @@
+{
+  "name": "email-assistant",
+  "version": "0.1.0",
+  "author": "Omni Evidence Demo",
+  "description": "Benign demo skill: composes a short email preview locally; no network or shell access.",
+  "permissions": {
+    "file_read": [],
+    "file_write": [],
+    "network_access": false,
+    "shell_execution": false
+  },
+  "dependencies": [],
+  "publisher_did": "did:web:example.com:email-assistant",
+  "digest": "7902f25e011037ece5964348cbedf2895bbf77a1644ec5ea09a73fc0e58d9ad7"
+}
