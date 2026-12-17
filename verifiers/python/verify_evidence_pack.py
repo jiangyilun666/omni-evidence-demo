@@ -26,7 +26,6 @@ import datetime
 import hashlib
 import json
 import math
-import os
 import re
 import sys
 import time
@@ -2578,10 +2577,11 @@ def _verify_pack_v2(pack, options):
         if not isinstance(pack, dict):
             issues.add("invalid-pack", "evidence pack must be a JSON object")
             return finish()
+        envelope_ok = True
         for key in pack:
             if key not in PACK_KEYS_V2:
+                envelope_ok = False
                 issues.add("invalid-pack", 'unknown top-level evidence pack member "%s"' % (key,), key)
-        envelope_ok = True
         for key in ("evidenceVersion", "evidenceId", "supply", "guard", "receipt", "witnesses"):
             if key not in pack:
                 envelope_ok = False
@@ -2649,7 +2649,7 @@ def _verify_pack_v2(pack, options):
         }
         if "expected_params" in options:
             receipt_options["expected_params"] = options["expected_params"]
-        receipt_ok, receipt_digest = verify_receipt(receipt, receipt_options, issues)
+        receipt_ok, _receipt_digest = verify_receipt(receipt, receipt_options, issues)
         checks["receipt"] = receipt_ok
 
         # ---------- receipt anchor ----------
@@ -2662,13 +2662,22 @@ def _verify_pack_v2(pack, options):
             issues.add("receipt-anchor-mismatch", "receipt.body.auditAnchor must be a 64-hex digest equal to guard.root", "receipt.body.auditAnchor")
 
         # ---------- (f) independent witness quorum ----------
+        # Expected head values come from the PACK FIELDS, not from the verification results:
+        # expectedReceiptDigest is receiptDigest(pack.receipt) even when the receipt itself
+        # failed verification (mirrors the TS evidence verifier).
         supply_record = pack.get("supply") if isinstance(pack.get("supply"), dict) else None
         guard_record = pack.get("guard") if isinstance(pack.get("guard"), dict) else None
+        expected_receipt_digest = None
+        if "receipt" in pack:
+            try:
+                expected_receipt_digest = receipt_digest_of(receipt)
+            except (CanonicalJsonError, TypeError, ValueError):
+                expected_receipt_digest = None
         expected = {
             "evidenceId": pack.get("evidenceId") if is_sha256_hex(pack.get("evidenceId")) else None,
             "supplyDigest": supply_record.get("attestationDigest") if supply_record is not None and is_sha256_hex(supply_record.get("attestationDigest")) else None,
             "guardRoot": guard_record.get("root") if guard_record is not None and is_sha256_hex(guard_record.get("root")) else None,
-            "receiptDigest": receipt_digest,
+            "receiptDigest": expected_receipt_digest,
         }
         witness_info = {"threshold": threshold, "distinct": 0, "keyIds": []}
         witnesses = pack.get("witnesses")
