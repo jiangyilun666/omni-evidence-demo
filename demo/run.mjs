@@ -397,7 +397,7 @@ try {
   let clock = T.guardCall;
   const guard = createGuard({
     actions: [{ id: ACTION, type: 'send', riskLevel: 'high', reversibility: 'irreversible', egress: true }],
-    connectedServices: [ACTION],
+    connectedServices: [SERVICE],
     permissions: [ACTION],
     actor: ACTOR_ID,
     agent: ACTOR_ID,
@@ -419,8 +419,8 @@ try {
   const executed = await guard.execute(guardApprovalId, handler, undefined, { evidenceId, requestId: 'req-demo-email-send' });
   expect('guard-execute-success', executed.status === 'success', `expected guard.execute success, got ${executed.status}: ${JSON.stringify(executed).slice(0, 300)}`);
   expect('guard-handler-called-once', handlerCalls === 1, `handler must run exactly once (got ${handlerCalls})`);
-  expect('guard-approval-consumed-approver', executed.approver === APPROVER_ID, `executed approver must be ${APPROVER_ID}, got ${executed.approver}`);
-  expect('guard-executed-fingerprint', executed.fingerprint === paramsFingerprintValue, 'executed outcome fingerprint must equal paramsFingerprint');
+  expect('guard-executed-approver', executed.approver === APPROVER_ID && executed.approvalId === guardApprovalId, `executed outcome must carry the approver ${APPROVER_ID} and the guard approvalId`);
+  // The executed outcome itself does not carry a fingerprint field; the audit event does (asserted below).
 
   const audit = guard.audit();
   const guardRoot = auditRoot(audit);
