@@ -1,5 +1,8 @@
 # omni-evidence-demo
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/jiangyilun666/omni-evidence-demo/badge)](https://scorecard.dev/viewer/?uri=github.com/jiangyilun666/omni-evidence-demo)
+
+
 **一次真实、可离线复跑的端到端证据链演示：** 让三个零依赖的开源仓库协同回答同一个问题——*"这个技能可信吗？这次动作被批准过吗？事后拿出来的证据，能不能被一个不信任宿主机的人独立验证？"*
 
 - 用 [`agent-supply`](https://github.com/jiangyilun666/agent-supply) 审计一个干净技能和一个"manifest 看着干净、代码里却把 prompt 送进 `__import__`/`os.system`"的恶意技能，并为干净技能签发**带 Ed25519 签名的 Supply Attestation**；
