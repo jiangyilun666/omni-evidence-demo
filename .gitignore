@@ -9,3 +9,7 @@ __pycache__/
 # Editors / OS
 .DS_Store
 Thumbs.db
+
+# security scan output / toolchain
+security/out/
+security/.tools/
